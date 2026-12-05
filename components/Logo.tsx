@@ -1,32 +1,23 @@
-import React from "react";
+import { useId } from "react";
 
-interface LogoProps {
-  className?: string;
-  size?: number;
-}
-
-export function Logo({ className = "", size = 32 }: LogoProps) {
+/** Same artwork as app/icon.svg (the favicon). */
+export function Logo({ className = "size-6" }: { className?: string }) {
+  const bg = useId(); // unique gradient id per instance
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 32 32"
-      width={size}
-      height={size}
-      className={className}
-    >
-      <rect width="32" height="32" rx="8" fill="#39FF14" />
-      <text
-        x="16"
-        y="16.5"
-        dominantBaseline="middle"
-        textAnchor="middle"
-        fontFamily="system-ui, -apple-system, sans-serif"
-        fontWeight="bold"
-        fontSize="14"
-        fill="black"
-      >
-        ds
-      </text>
+    <svg viewBox="0 0 128 128" className={className} aria-hidden>
+      <defs>
+        <linearGradient id={bg} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#191919" />
+          <stop offset="1" stopColor="#080808" />
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" rx="28" fill={`url(#${bg})`} />
+      <rect x="0.5" y="0.5" width="127" height="127" rx="27.5" fill="none" stroke="#fff" strokeOpacity="0.12" />
+      <g transform="translate(13.6 13.6) scale(4.2)" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round">
+        <path d="M12 4v16" />
+        <path d="M8 7.5v9M16 7.5v9" strokeOpacity=".7" />
+        <path d="M4 10.5v3M20 10.5v3" strokeOpacity=".45" />
+      </g>
     </svg>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Heart, Mic2, Play, Pause } from "lucide-react";
+import { Heart, Mic2, Play, Pause, Check } from "lucide-react";
 import { usePlayer } from "@/context/PlayerContext";
 import { DownloadMenu } from "@/components/DownloadMenu";
 import { formatMs, getCoverUrl, cn } from "@/lib/utils";
@@ -24,11 +24,11 @@ function SavedTrackRow({
   const isPlaying = isActive && state.isPlaying;
   const isLiked = state.likedIds.includes(track.id);
   const isDownloaded = state.downloadedIds.includes(track.id);
-  const artist = track.creatives.mainArtists[0]?.name ?? "Unknown Artist";
+  const artist = track.isSfx ? track.genres?.[0]?.fatherTag ?? "Sound effect" : track.creatives.mainArtists[0]?.name ?? "Unknown Artist";
   const coverUrl = getCoverUrl(track.coverArt?.baseUrl, track.coverArt?.sizes, "XS");
   const durationSecs = track.length ?? track.durationMs / 1000;
-  const genreTag = track.genres[0]?.displayTag ?? null;
-  const moodTag = track.moods[0]?.displayTag ?? null;
+  const genreTag = track.genres?.[0]?.displayTag ?? null;
+  const moodTag = track.moods?.[0]?.displayTag ?? null;
 
   const savedDate = new Date(savedAt).toLocaleDateString("en-US", {
     month: "short",
@@ -39,8 +39,8 @@ function SavedTrackRow({
   return (
     <div
       className={cn(
-        "track-card group flex items-center gap-3 px-4 py-2 cursor-pointer border-l-2 transition-all duration-150",
-        isActive ? "active border-l-[#39FF14] bg-[#111]/60" : "border-l-transparent"
+        "group mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-accent/50",
+        isActive && "bg-accent shadow-card hover:bg-accent"
       )}
       onClick={() => (isActive ? togglePlay() : playTrack(track, queue))}
     >
@@ -49,13 +49,13 @@ function SavedTrackRow({
         <div
           className={cn(
             "absolute inset-0 rounded-md overflow-hidden",
-            isActive && "ring-1 ring-[#39FF14]/60 shadow-[0_0_8px_rgba(57,255,20,0.3)]"
+            "bg-muted shadow-card"
           )}
         >
           {coverUrl ? (
             <Image src={coverUrl} alt={track.title} fill className="object-cover" sizes="40px" unoptimized />
           ) : (
-            <div className="w-full h-full bg-[#1f1f1f] flex items-center justify-center text-[#555] text-xs">{index + 1}</div>
+            <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground text-xs">{index + 1}</div>
           )}
         </div>
         <div
@@ -75,25 +75,25 @@ function SavedTrackRow({
       {/* Title + artist */}
       <div className="min-w-0 w-[200px] shrink-0">
         <div className="flex items-center gap-1 truncate">
-          <span className={cn("text-sm font-medium truncate", isActive ? "text-[#39FF14]" : "text-[#f0f0f0]")}>
+          <span className={cn("text-sm font-medium truncate", isActive && "text-brand")}>
             {track.title}
           </span>
-          <Heart size={10} className="text-[#39FF14] fill-[#39FF14] shrink-0" />
-          {isDownloaded && <span className="text-[9px] text-[#39FF14] shrink-0">⬇</span>}
-          {track.hasVocals && <Mic2 size={10} className="text-[#777] shrink-0" />}
+          <Heart size={10} className="shrink-0 fill-current text-foreground" />
+          {isDownloaded && <Check size={10} className="shrink-0 text-success" />}
+          {track.hasVocals && <Mic2 size={10} className="text-muted-foreground shrink-0" />}
         </div>
-        <div className="text-xs text-[#555] truncate">{artist}</div>
+        <div className="text-xs text-muted-foreground truncate">{artist}</div>
       </div>
 
       {/* Genre/Mood */}
       <div className="w-[120px] shrink-0 flex flex-wrap gap-1">
         {genreTag && (
-          <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#1a1a1a] text-[#666] border border-[#222] truncate max-w-full">
+          <span className="px-1.5 py-0.5 rounded text-[10px] border bg-secondary text-secondary-foreground truncate max-w-full">
             {genreTag}
           </span>
         )}
         {moodTag && (
-          <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#1a2a14] text-[#4a7a3a] border border-[#1f2e1a] truncate max-w-full">
+          <span className="px-1.5 py-0.5 rounded text-[10px] border text-muted-foreground truncate max-w-full">
             {moodTag}
           </span>
         )}
@@ -105,25 +105,25 @@ function SavedTrackRow({
       </div>
 
       {/* BPM */}
-      <div className="w-12 text-right text-xs text-[#555] shrink-0">
-        {track.bpm} <span className="text-[10px]">bpm</span>
+      <div className="w-12 text-right text-xs text-muted-foreground shrink-0">
+        {track.bpm ? <>{track.bpm} <span className="text-[10px]">bpm</span></> : "—"}
       </div>
 
       {/* Duration */}
-      <div className="w-10 text-right text-xs text-[#777] shrink-0 tabular-nums">
+      <div className="w-10 text-right text-xs text-muted-foreground shrink-0 tabular-nums">
         {formatMs(track.durationMs)}
       </div>
 
       {/* Saved date */}
-      <div className="w-20 text-right text-[10px] text-[#444] shrink-0">{savedDate}</div>
+      <div className="w-20 text-right text-[10px] text-muted-foreground shrink-0">{savedDate}</div>
 
       {/* Like (unlike) */}
       <button
-        className="btn-icon p-1.5 rounded-md shrink-0 text-[#39FF14] transition-all"
+        className="shrink-0 rounded-md p-1.5 text-foreground transition-[background-color,transform] hover:bg-accent/50 active:scale-95"
         onClick={(e) => { e.stopPropagation(); toggleLike(track); }}
         title="Unlike"
       >
-        <Heart size={14} className="fill-[#39FF14]" />
+        <Heart size={14} className="fill-current" />
       </button>
 
       {/* Download */}
@@ -146,10 +146,10 @@ export function SavedClient() {
 
   if (!entries.length) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-[#555]">
-        <Heart size={40} className="mb-3 text-[#333]" />
+      <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+        <Heart size={40} className="mb-3 text-muted-foreground/50 animate-float" />
         <p className="text-sm">No saved tracks yet</p>
-        <p className="text-xs text-[#444] mt-1">Click the ❤ on any track to save it here</p>
+        <p className="text-xs text-muted-foreground mt-1">Click the ❤ on any track to save it here</p>
       </div>
     );
   }
@@ -157,7 +157,7 @@ export function SavedClient() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-2 border-b border-[#1f1f1f] text-[10px] uppercase tracking-widest text-[#444]">
+      <div className="flex items-center gap-3 px-4 py-2 border-b mb-1 text-xs text-muted-foreground">
         <div className="w-10 shrink-0">#</div>
         <div className="w-[200px] shrink-0">Title</div>
         <div className="w-[120px] shrink-0">Genre / Mood</div>

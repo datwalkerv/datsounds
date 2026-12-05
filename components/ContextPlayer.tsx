@@ -1,126 +1,94 @@
 "use client";
 
 import Image from "next/image";
+import { motion } from "motion/react";
+import { soft } from "@/lib/motion";
 import { Heart, SkipBack, SkipForward, Play, Pause, Volume2, VolumeX } from "lucide-react";
 import { usePlayer } from "@/context/PlayerContext";
 import { PlayerWaveform } from "@/components/PlayerWaveform";
 import { DownloadMenu } from "@/components/DownloadMenu";
 import { getCoverUrl, formatTime, cn } from "@/lib/utils";
 
+const iconBtn =
+  "grid place-items-center rounded-md p-1.5 text-muted-foreground transition-[color,background-color,transform] hover:bg-accent/50 hover:text-foreground active:scale-95";
+
 export function ContextPlayer() {
-  const {
-    state,
-    togglePlay,
-    seek,
-    setVolume,
-    toggleLike,
-    next,
-    prev,
-  } = usePlayer();
+  const { state, togglePlay, setVolume, toggleLike, next, prev } = usePlayer();
 
   const { currentTrack, isPlaying, currentTime, duration, volume, likedIds } = state;
 
   if (!currentTrack) {
     return (
-      <div className="player-bar h-[72px] flex items-center justify-center px-6">
-        <p className="text-xs text-[#444] tracking-wide">
-          Select a track to start listening
-        </p>
+      <div className="flex h-[72px] items-center justify-center border-t bg-background/90 px-6 backdrop-blur">
+        <p className="text-xs text-muted-foreground">Select a track to start listening</p>
       </div>
     );
   }
 
   const isLiked = likedIds.includes(currentTrack.id);
-  const artist = currentTrack.creatives.mainArtists[0]?.name ?? "Unknown";
-  const coverUrl = getCoverUrl(
-    currentTrack.coverArt?.baseUrl,
-    currentTrack.coverArt?.sizes,
-    "S"
-  );
+  const artist = currentTrack.isSfx
+    ? currentTrack.genres[0]?.fatherTag ?? "Sound effect"
+    : currentTrack.creatives.mainArtists[0]?.name ?? "Unknown";
+  const coverUrl = getCoverUrl(currentTrack.coverArt?.baseUrl, currentTrack.coverArt?.sizes, "S");
 
   return (
-    <div className="player-bar h-[88px] flex items-center gap-4 px-4 select-none">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={soft}
+      className="flex h-[88px] select-none items-center gap-4 border-t bg-background/90 px-4 backdrop-blur"
+    >
       {/* Cover + track info */}
-      <div className="flex items-center gap-3 w-[220px] shrink-0">
-        <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0 shadow-[0_0_10px_rgba(57,255,20,0.2)]">
-          {coverUrl ? (
-            <Image
-              src={coverUrl}
-              alt={currentTrack.title}
-              fill
-              className="object-cover"
-              sizes="48px"
-              unoptimized
-            />
-          ) : (
-            <div className="w-full h-full bg-[#1f1f1f]" />
+      <div className="flex w-[220px] shrink-0 items-center gap-3">
+        <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted shadow-card">
+          {coverUrl && (
+            <Image src={coverUrl} alt={currentTrack.title} fill className="object-cover" sizes="48px" unoptimized />
           )}
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-1">
-            <span className="text-sm font-medium text-[#f0f0f0] truncate max-w-[130px]">
-              {currentTrack.title}
-            </span>
-            {isLiked && (
-              <Heart size={11} className="text-[#39FF14] fill-[#39FF14] shrink-0" />
-            )}
+            <span className="max-w-[130px] truncate text-sm font-medium">{currentTrack.title}</span>
+            {isLiked && <Heart size={11} className="shrink-0 fill-current text-foreground" />}
           </div>
-          <p className="text-xs text-[#666] truncate">{artist}</p>
+          <p className="truncate text-xs text-muted-foreground">{artist}</p>
         </div>
       </div>
 
       {/* Center: controls + waveform + time */}
-      <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-        {/* Playback controls */}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-center gap-4">
-          <button
-            onClick={prev}
-            className="btn-icon text-[#666] hover:text-[#f0f0f0]"
-            title="Previous"
-          >
+          <button onClick={prev} className={iconBtn} title="Previous" aria-label="Previous">
             <SkipBack size={16} />
           </button>
           <button
             onClick={togglePlay}
-            className={cn(
-              "w-9 h-9 rounded-full flex items-center justify-center transition-all duration-150",
-              "bg-[#39FF14] hover:bg-[#50ff30] text-black shadow-[0_0_12px_rgba(57,255,20,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.7)]"
-            )}
+            className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-lift transition-transform hover:scale-105 active:scale-95"
             title={isPlaying ? "Pause" : "Play"}
+            aria-label={isPlaying ? "Pause" : "Play"}
           >
-            {isPlaying ? <Pause size={16} className="fill-black" /> : <Play size={16} className="fill-black ml-0.5" />}
+            {isPlaying ? <Pause size={16} className="fill-current" /> : <Play size={16} className="ml-0.5 fill-current" />}
           </button>
-          <button
-            onClick={next}
-            className="btn-icon text-[#666] hover:text-[#f0f0f0]"
-            title="Next"
-          >
+          <button onClick={next} className={iconBtn} title="Next" aria-label="Next">
             <SkipForward size={16} />
           </button>
         </div>
 
-        {/* Waveform + timestamps */}
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-[#555] tabular-nums w-8 text-right shrink-0">
+          <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
             {formatTime(currentTime)}
           </span>
-          <PlayerWaveform
-            waveformUrl={currentTrack.stems.full.waveformUrl}
-            className="flex-1 h-7 rounded"
-          />
-          <span className="text-[11px] text-[#555] tabular-nums w-8 shrink-0">
-            {formatTime(duration)}
-          </span>
+          <PlayerWaveform waveformUrl={currentTrack.stems.full.waveformUrl} className="h-7 flex-1 rounded" />
+          <span className="w-8 shrink-0 text-[11px] tabular-nums text-muted-foreground">{formatTime(duration)}</span>
         </div>
       </div>
 
       {/* Right: volume + like + download */}
-      <div className="flex items-center gap-3 w-[180px] shrink-0 justify-end">
-        {/* Volume */}
+      <div className="flex w-[180px] shrink-0 items-center justify-end gap-3">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setVolume(volume === 0 ? 0.8 : 0)}
-            className="btn-icon text-[#555] hover:text-[#f0f0f0]"
+            className={iconBtn}
+            aria-label={volume === 0 ? "Unmute" : "Mute"}
           >
             {volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
@@ -131,25 +99,22 @@ export function ContextPlayer() {
             step={0.01}
             value={volume}
             onChange={(e) => setVolume(parseFloat(e.target.value))}
-            className="w-16 h-1 appearance-none bg-[#2a2a2a] rounded-full outline-none cursor-pointer accent-[#39FF14]"
+            aria-label="Volume"
+            className="h-1 w-16 cursor-pointer accent-foreground"
           />
         </div>
 
-        {/* Like */}
         <button
           onClick={() => toggleLike(currentTrack)}
-          className={cn(
-            "btn-icon p-1.5 rounded-md transition-all",
-            isLiked ? "text-[#39FF14]" : "text-[#555] hover:text-[#39FF14]"
-          )}
+          className={cn(iconBtn, isLiked && "text-foreground")}
           title={isLiked ? "Unlike" : "Like"}
+          aria-label={isLiked ? "Unlike" : "Like"}
         >
-          <Heart size={15} className={isLiked ? "fill-[#39FF14]" : ""} />
+          <Heart size={15} className={isLiked ? "fill-current" : ""} />
         </button>
 
-        {/* Download */}
         <DownloadMenu track={currentTrack} />
       </div>
-    </div>
+    </motion.div>
   );
 }

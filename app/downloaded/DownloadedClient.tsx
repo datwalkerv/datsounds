@@ -34,7 +34,7 @@ function DownloadedTrackRow({
   const isPlaying = isActive && state.isPlaying;
   const isLiked = state.likedIds.includes(track.id);
   const isDownloaded = state.downloadedIds.includes(track.id);
-  const artist = track.creatives.mainArtists[0]?.name ?? "Unknown Artist";
+  const artist = track.isSfx ? track.genres?.[0]?.fatherTag ?? "Sound effect" : track.creatives.mainArtists[0]?.name ?? "Unknown Artist";
   const coverUrl = getCoverUrl(track.coverArt?.baseUrl, track.coverArt?.sizes, "XS");
   const durationSecs = track.length ?? track.durationMs / 1000;
 
@@ -47,18 +47,18 @@ function DownloadedTrackRow({
   return (
     <div
       className={cn(
-        "track-card group flex items-center gap-3 px-4 py-2 cursor-pointer border-l-2 transition-all duration-150",
-        isActive ? "active border-l-[#39FF14] bg-[#111]/60" : "border-l-transparent"
+        "group mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-accent/50",
+        isActive && "bg-accent shadow-card hover:bg-accent"
       )}
       onClick={() => (isActive ? togglePlay() : playTrack(track, queue))}
     >
       {/* Cover */}
       <div className="relative w-10 h-10 shrink-0">
-        <div className={cn("absolute inset-0 rounded-md overflow-hidden", isActive && "ring-1 ring-[#39FF14]/60")}>
+        <div className={cn("absolute inset-0 rounded-md overflow-hidden", "bg-muted shadow-card")}>
           {coverUrl ? (
             <Image src={coverUrl} alt={track.title} fill className="object-cover" sizes="40px" unoptimized />
           ) : (
-            <div className="w-full h-full bg-[#1f1f1f] flex items-center justify-center text-[#555] text-xs">{index + 1}</div>
+            <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground text-xs">{index + 1}</div>
           )}
         </div>
         <div className={cn("absolute inset-0 flex items-center justify-center rounded-md bg-black/50 transition-opacity duration-150", isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100")}>
@@ -69,19 +69,19 @@ function DownloadedTrackRow({
       {/* Title + artist */}
       <div className="min-w-0 w-[200px] shrink-0">
         <div className="flex items-center gap-1 truncate">
-          <span className={cn("text-sm font-medium truncate", isActive ? "text-[#39FF14]" : "text-[#f0f0f0]")}>
+          <span className={cn("text-sm font-medium truncate", isActive && "text-brand")}>
             {track.title}
           </span>
-          {isLiked && <Heart size={10} className="text-[#39FF14] fill-[#39FF14] shrink-0" />}
-          <Download size={10} className="text-[#39FF14] shrink-0" />
-          {track.hasVocals && <Mic2 size={10} className="text-[#777] shrink-0" />}
+          {isLiked && <Heart size={10} className="shrink-0 fill-current text-foreground" />}
+          <Download size={10} className="text-muted-foreground shrink-0" />
+          {track.hasVocals && <Mic2 size={10} className="text-muted-foreground shrink-0" />}
         </div>
-        <div className="text-xs text-[#555] truncate">{artist}</div>
+        <div className="text-xs text-muted-foreground truncate">{artist}</div>
       </div>
 
       {/* Stem type badge */}
       <div className="w-[100px] shrink-0">
-        <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#1a2a14] text-[#39FF14] border border-[#39FF14]/20">
+        <span className="px-2 py-0.5 rounded-full text-[10px] border bg-secondary text-secondary-foreground">
           {STEM_LABELS[stemType] ?? stemType}
         </span>
       </div>
@@ -92,25 +92,25 @@ function DownloadedTrackRow({
       </div>
 
       {/* BPM */}
-      <div className="w-12 text-right text-xs text-[#555] shrink-0">
-        {track.bpm} <span className="text-[10px]">bpm</span>
+      <div className="w-12 text-right text-xs text-muted-foreground shrink-0">
+        {track.bpm ? <>{track.bpm} <span className="text-[10px]">bpm</span></> : "—"}
       </div>
 
       {/* Duration */}
-      <div className="w-10 text-right text-xs text-[#777] shrink-0 tabular-nums">
+      <div className="w-10 text-right text-xs text-muted-foreground shrink-0 tabular-nums">
         {formatMs(track.durationMs)}
       </div>
 
       {/* Downloaded date */}
-      <div className="w-20 text-right text-[10px] text-[#444] shrink-0">{downloadedDate}</div>
+      <div className="w-20 text-right text-[10px] text-muted-foreground shrink-0">{downloadedDate}</div>
 
       {/* Like */}
       <button
-        className={cn("btn-icon p-1.5 rounded-md shrink-0 transition-all", isLiked ? "text-[#39FF14]" : "text-[#444] hover:text-[#39FF14] opacity-0 group-hover:opacity-100")}
+        className={cn("shrink-0 rounded-md p-1.5 transition-[color,background-color,opacity,transform] hover:bg-accent/50 hover:text-foreground active:scale-95", isLiked ? "text-foreground" : "text-muted-foreground opacity-0 group-hover:opacity-100")}
         onClick={(e) => { e.stopPropagation(); toggleLike(track); }}
         title={isLiked ? "Unlike" : "Like"}
       >
-        <Heart size={14} className={isLiked ? "fill-[#39FF14]" : ""} />
+        <Heart size={14} className={isLiked ? "fill-current" : ""} />
       </button>
 
       {/* Download again */}
@@ -136,10 +136,10 @@ export function DownloadedClient() {
 
   if (!entries.length) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-[#555]">
-        <Download size={40} className="mb-3 text-[#333]" />
+      <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+        <Download size={40} className="mb-3 text-muted-foreground/50 animate-float" />
         <p className="text-sm">No downloaded tracks yet</p>
-        <p className="text-xs text-[#444] mt-1">Click the ↓ on any track to download stems</p>
+        <p className="text-xs text-muted-foreground mt-1">Click the ↓ on any track to download stems</p>
       </div>
     );
   }
@@ -147,7 +147,7 @@ export function DownloadedClient() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-2 border-b border-[#1f1f1f] text-[10px] uppercase tracking-widest text-[#444]">
+      <div className="flex items-center gap-3 px-4 py-2 border-b mb-1 text-xs text-muted-foreground">
         <div className="w-10 shrink-0">#</div>
         <div className="w-[200px] shrink-0">Title</div>
         <div className="w-[100px] shrink-0">Stem</div>

@@ -18,7 +18,7 @@ export default async function PopularPage() {
   if (error) {
     return (
       <div className="flex items-center justify-center h-48">
-        <p className="text-sm text-red-400">{error}</p>
+        <p className="text-sm text-destructive">{error}</p>
       </div>
     );
   }

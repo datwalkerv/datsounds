@@ -38,14 +38,18 @@ export function useWaveform(
       if (bars === 0) return;
       const barW = width / bars;
       const playedTill = Math.floor(prog * bars);
+      // Canvas can't use classes: read the theme tokens so both light and dark work
+      const css = getComputedStyle(canvas);
+      const played = css.getPropertyValue("--brand").trim();
+      const rest = css.getPropertyValue("--muted-foreground").trim();
 
       for (let i = 0; i < bars; i++) {
         const amp = Math.max(0.02, data[i]);
         const h = amp * height;
         const x = i * barW;
         const y = (height - h) / 2;
-        ctx.fillStyle =
-          i < playedTill ? "#39FF14" : isActive ? "#1f4a0f" : "#1a1a1a";
+        ctx.fillStyle = i < playedTill ? played : rest;
+        ctx.globalAlpha = i < playedTill ? 1 : isActive ? 0.45 : 0.25;
         ctx.fillRect(x + 0.5, y, Math.max(barW - 1, 1), h);
       }
     },

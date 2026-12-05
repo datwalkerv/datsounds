@@ -15,8 +15,8 @@ export default async function SearchPage({ searchParams }: Props) {
 
   if (!query) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-[#555]">
-        <Search size={36} className="mb-3 text-[#333]" />
+      <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+        <Search size={36} className="mb-3 text-muted-foreground/50 animate-float" />
         <p className="text-sm">Enter a search term to discover tracks</p>
       </div>
     );
@@ -33,17 +33,17 @@ export default async function SearchPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="animate-fade-in">
-      <div className="px-6 py-5 border-b border-[#1f1f1f]">
+    <div>
+      <div className="px-6 py-5 border-b">
         <div className="flex items-center gap-2 mb-1">
-          <Search size={16} className="text-[#39FF14]" />
-          <h1 className="font-serif text-2xl text-[#f0f0f0]">
+          <Search size={16} className="text-muted-foreground" />
+          <h1 className="text-2xl font-semibold tracking-tight">
             Results for{" "}
-            <span className="text-[#39FF14]">&ldquo;{query}&rdquo;</span>
+            <span className="text-muted-foreground">&ldquo;{query}&rdquo;</span>
           </h1>
         </div>
         {!error && (
-          <p className="text-sm text-[#555]">
+          <p className="text-sm text-muted-foreground">
             {tracks.length} track{tracks.length !== 1 ? "s" : ""} found
           </p>
         )}
@@ -51,7 +51,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
       {error ? (
         <div className="flex items-center justify-center h-48">
-          <p className="text-sm text-red-400">{error}</p>
+          <p className="text-sm text-destructive">{error}</p>
         </div>
       ) : (
         <TrackList tracks={tracks} />

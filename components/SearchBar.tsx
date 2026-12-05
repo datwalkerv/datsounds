@@ -1,20 +1,20 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export function SearchBar() {
   const [query, setQuery] = useState("");
-  const [focused, setFocused] = useState(false);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  // On the SFX page the bar searches sound effects instead of music
+  const sfx = usePathname().startsWith("/sfx");
 
   function handleSearch() {
     const q = query.trim();
     if (!q) return;
-    router.push(`/search?q=${encodeURIComponent(q)}`);
+    router.push(`${sfx ? "/sfx" : "/search"}?q=${encodeURIComponent(q)}`);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -31,37 +31,19 @@ export function SearchBar() {
   }
 
   return (
-    <div
-      className={cn(
-        "flex items-center gap-2 px-3 h-10 rounded-xl border transition-all duration-200",
-        "bg-[#111111] text-sm w-full max-w-sm",
-        focused
-          ? "border-[#39FF14] shadow-[0_0_0_2px_rgba(57,255,20,0.15)]"
-          : "border-[#1f1f1f] hover:border-[#2a2a2a]"
-      )}
-    >
-      <Search
-        size={14}
-        className={cn(
-          "shrink-0 transition-colors",
-          focused ? "text-[#39FF14]" : "text-[#555]"
-        )}
-      />
+    <div className="flex h-9 w-full max-w-sm items-center gap-2 rounded-lg border bg-card px-3 text-sm shadow-card transition-[border-color,box-shadow] hover:border-foreground/15 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
+      <Search size={14} className="shrink-0 text-muted-foreground" />
       <input
         ref={inputRef}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        placeholder="Search tracks…"
-        className="flex-1 bg-transparent outline-none text-[#f0f0f0] placeholder:text-[#444] text-sm"
+        placeholder={sfx ? "Search sound effects…" : "Search tracks…"}
+        aria-label={sfx ? "Search sound effects" : "Search tracks"}
+        className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
       />
       {query && (
-        <button
-          onClick={clear}
-          className="text-[#555] hover:text-[#f0f0f0] transition-colors"
-        >
+        <button onClick={clear} className="text-muted-foreground transition-colors hover:text-foreground" aria-label="Clear search">
           <X size={13} />
         </button>
       )}

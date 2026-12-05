@@ -1,5 +1,5 @@
 import { Track, ApiResponse, EnergyLevel } from "@/types/track";
-import { UPSTREAM_HEADERS } from "@/lib/epidemic";
+import { UPSTREAM_HEADERS, searchUrl } from "@/lib/epidemic";
 
 function getBaseUrl() {
   if (typeof window !== "undefined") return "";
@@ -12,9 +12,11 @@ function getBaseUrl() {
   return "http://localhost:3000";
 }
 
-function normalizeTracks(response: ApiResponse): Track[] {
-  if (!response?.entities?.tracks) return [];
-  return Object.values(response.entities.tracks);
+function normalizeTracks(response: ApiResponse & { meta?: { hits?: { trackId: number }[] } }): Track[] {
+  const byId = response?.entities?.tracks;
+  if (!byId) return [];
+  // entities.tracks is keyed by numeric id, so JS re-sorts it; meta.hits keeps upstream ranking
+  return response.meta?.hits?.map((h) => byId[h.trackId]).filter(Boolean) ?? Object.values(byId);
 }
 
 async function fetchTracks(url: string): Promise<Track[]> {
@@ -69,6 +71,11 @@ export async function fetchPopular(): Promise<Track[]> {
 export async function fetchSearch(term: string): Promise<Track[]> {
   const encoded = encodeURIComponent(term);
   return fetchTracks(SEARCH_URL + encoded);
+}
+
+/** Sound effects: newest first, or by relevance when searching. */
+export async function fetchSfx(term = ""): Promise<Track[]> {
+  return fetchTracks(encodeURIComponent(searchUrl(term ? "relevance" : "latest", term, 1, "sfx")));
 }
 
 export async function fetchLofi(): Promise<Track[]> {

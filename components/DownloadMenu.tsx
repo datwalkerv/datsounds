@@ -102,10 +102,8 @@ export function DownloadMenu({ track, className }: DownloadMenuProps) {
         }}
         disabled={!!downloading}
         className={cn(
-          "btn-icon p-1.5 rounded-md transition-colors",
-          isDownloaded
-            ? "text-[#39FF14]"
-            : "text-[#555] hover:text-[#39FF14]",
+          "grid place-items-center p-1.5 rounded-md transition-[color,background-color,transform] hover:bg-accent/50 hover:text-foreground active:scale-95",
+          isDownloaded ? "text-success" : "text-muted-foreground",
           downloading && "opacity-50 cursor-wait"
         )}
         title="Download stem"
@@ -123,17 +121,17 @@ export function DownloadMenu({ track, className }: DownloadMenuProps) {
         <>
           {/* Backdrop */}
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute bottom-8 right-0 z-50 bg-[#161616] border border-[#2a2a2a] rounded-xl shadow-2xl py-1 w-44 animate-slide-up">
-            <p className="px-3 py-1.5 text-[10px] uppercase tracking-widest text-[#444] border-b border-[#1f1f1f] mb-1">
+          <div className="absolute bottom-8 right-0 z-50 w-44 rounded-lg border bg-popover p-1 text-popover-foreground shadow-pop animate-pop-in">
+            <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
               Download stem
             </p>
             {loadingStems ? (
-              <div className="flex items-center gap-2 px-3 py-3 text-xs text-[#666]">
-                <Loader2 size={12} className="animate-spin text-[#39FF14] shrink-0" />
+              <div className="flex items-center gap-2 px-2 py-2.5 text-xs text-muted-foreground">
+                <Loader2 size={12} className="animate-spin shrink-0" />
                 <span>Loading stems...</span>
               </div>
             ) : availableStems.length === 0 ? (
-              <div className="px-3 py-2 text-xs text-[#666]">
+              <div className="px-2 py-2 text-xs text-muted-foreground">
                 No stems available
               </div>
             ) : (
@@ -141,7 +139,7 @@ export function DownloadMenu({ track, className }: DownloadMenuProps) {
                 <button
                   key={key}
                   onClick={() => handleDownload(key)}
-                  className="w-full px-3 py-2 text-left text-sm text-[#ccc] hover:text-[#39FF14] hover:bg-[#1f1f1f] transition-colors flex items-center gap-2"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent"
                 >
                   <Download size={12} className="opacity-60 shrink-0" />
                   {STEM_LABELS[key]}

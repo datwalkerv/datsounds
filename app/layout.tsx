@@ -1,30 +1,20 @@
 import type { Metadata } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { PlayerProvider } from "@/context/PlayerContext";
 import { Sidebar } from "@/components/Sidebar";
 import { SearchBar } from "@/components/SearchBar";
 import { ContextPlayer } from "@/components/ContextPlayer";
-import { Toaster } from "sonner";
+import { Providers } from "@/components/Providers";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "datsounds — Discover Free Music",
   description:
-    "Discover, stream and download royalty-free music. Search across thousands of tracks, curated lofi, trap, and more.",
-  keywords: ["free music", "lofi", "trap", "royalty free", "datsounds"],
+    "Discover, stream and download royalty-free music and sound effects. Search across thousands of tracks, curated lofi, trap, and more.",
+  keywords: ["free music", "sound effects", "sfx", "lofi", "trap", "royalty free", "datsounds"],
 };
 
 export default function RootLayout({
@@ -33,44 +23,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${instrumentSerif.variable}`}>
-      <body className="bg-[#0a0a0a] text-[#f0f0f0] font-sans overflow-hidden h-screen">
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="h-screen overflow-hidden font-sans">
+        <Providers>
         <PlayerProvider>
           <div className="flex h-screen flex-col">
-            {/* Main area: sidebar + content */}
             <div className="flex flex-1 min-h-0">
               <Sidebar />
 
-              {/* Content pane */}
-              <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
-                {/* Top search bar */}
-                <header className="flex items-center px-6 py-3 border-b border-[#1f1f1f] bg-[#0a0a0a]/80 backdrop-blur shrink-0">
+              <main className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+                <header className="flex h-14 items-center px-6 border-b bg-background/80 backdrop-blur shrink-0">
                   <SearchBar />
                 </header>
 
-                {/* Page content (scrollable) */}
-                <div className="flex-1 overflow-y-auto">
-                  {children}
-                </div>
+                <div className="flex-1 overflow-y-auto">{children}</div>
               </main>
             </div>
 
-            {/* Bottom persistent player */}
             <ContextPlayer />
           </div>
 
-          <Toaster
-            theme="dark"
-            position="bottom-center"
-            toastOptions={{
-              style: {
-                background: "#161616",
-                border: "1px solid #2a2a2a",
-                color: "#f0f0f0",
-              },
-            }}
-          />
         </PlayerProvider>
+        </Providers>
       </body>
     </html>
   );
